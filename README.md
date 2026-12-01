@@ -239,7 +239,9 @@ Omnigent, launch sessions, or verify inference; see the
 [compatibility contract](https://github.com/GeorgeTheo99/pi-setup/blob/main/docs/omnigent-compatibility.md).
 
 Fresh defaults include browser-worker/Chromium and skip search; reruns keep saved
-selections. `--guided` asks about browser installation; flags `--with-browser` /
+selections. browser-worker's repository is private: without access to it, setup
+skips it with a warning and retries on later runs; `--without-browser` stops trying.
+`--guided` asks about browser installation; flags `--with-browser` /
 `--without-browser` select explicitly. Search choices are:
 
 - **Local:** install the Brave search broker, collecting a private key file or
