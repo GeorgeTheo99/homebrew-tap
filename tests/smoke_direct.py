@@ -11,6 +11,14 @@ import subprocess
 import tempfile
 
 
+def overrides(profile: Path) -> list[int]:
+    """The ChatGPT subscription context windows a profile's models.json sets (none before Pi lists models)."""
+    path = profile / "models.json"
+    providers = json.loads(path.read_text()).get("providers", {}) if path.exists() else {}
+    return [value["contextWindow"] for name in ("openai", "openai-codex")
+            for value in providers.get(name, {}).get("modelOverrides", {}).values()]
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="pi-direct-release-") as directory:
         home = Path(directory).resolve()
@@ -67,9 +75,10 @@ def main():
             ["pi", "--launcher-list"], env=env, text=True)
         assert listing["savedDefault"]["profile"] == str(profile)
         run("pi", "openai", "--set-context=standard")
-        selected = json.loads((profile / "models.json").read_text())
-        assert {v["contextWindow"] for provider in ("openai", "openai-codex")
-                for v in selected["providers"][provider]["modelOverrides"].values()} == {272000}
+        # pi-shared covers only the models in Pi's catalog, which a profile Pi hasn't run in doesn't have yet: the
+        # choice is saved for the models Pi lists later, and any override already written is the standard window.
+        assert json.loads((profile / "pi-shared-openai-context.json").read_text()) == {"mode": "standard"}
+        assert set(overrides(profile)) <= {272000}
         run("pi-shared", "setup", "--mode", "direct", "--without-browser", "--yes")
         run("pi-shared", "status")
         run("pi-shared", "update", "--modules-only")
@@ -85,21 +94,16 @@ def main():
         assert all(not row["gateway"] for row in launcher["routes"].values())
         assert json.loads((profile / "settings.json").read_text()) == expected_default
         assert (profile / "auth.json").read_text() == native["auth.json"]
-        models = json.loads((profile / "models.json").read_text())
-        assert set(models["providers"]) == {"openai", "openai-codex"}
-        for provider in models["providers"].values():
-            assert set(provider["modelOverrides"]) == {"gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
-                                                       "gpt-6-astra", "gpt-6-luna", "gpt-6-sol"}
-            assert all(value == {"contextWindow": 272000} for value in provider["modelOverrides"].values())
+        assert json.loads((profile / "pi-shared-openai-context.json").read_text()) == {"mode": "standard"}
+        assert set(overrides(profile)) <= {272000}
         run("pi", "openai", "--set-context=max")
-        restored = json.loads((profile / "models.json").read_text())
-        assert all(value == {"contextWindow": 872000} for provider in restored["providers"].values()
-                   for value in provider["modelOverrides"].values())
+        assert json.loads((profile / "pi-shared-openai-context.json").read_text()) == {"mode": "max"}
+        assert set(overrides(profile)) <= {872000}
         assert aliases.read_text() == "INVALID GATEWAY CATALOG MUST NOT BE READ"
         for path in (home / ".zshrc", home / ".pi-omlx", home / "Library/LaunchAgents",
                      home / ".pi/agent/settings.json", Path(after["code_root"]) / "model-gateway"):
             assert not path.exists(), path
-        print("PASS: direct-only setup/update, saved Sol, persistent 272K and 872K ChatGPT subscription modes, native auth preserved")
+        print("PASS: direct-only setup/update, saved Sol, saved standard and max ChatGPT subscription context choices, native auth preserved")
 
 
 if __name__ == "__main__":
