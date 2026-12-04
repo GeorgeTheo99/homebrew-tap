@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.62.tar.gz"
-  version "0.1.62"
-  sha256 "49131614a1023bcbe1ddafc79dfc35371aab89a27abdb8fd8ce890b81fd50a52"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.63.tar.gz"
+  version "0.1.63"
+  sha256 "afa41a24cc0b5892127876fbfde17f28b59644d9a94f475da9f6a9737a985aee"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
