@@ -105,6 +105,13 @@ pi claude --list-models
 pi claude
 ```
 
+`pi fable`, `pi opus`, `pi sonnet` and `pi haiku` open the newest bridge model of
+that family (for example `claude-opus-5-5`), so a new Claude release is used as
+soon as the bridge lists it. Models the bridge hides are never picked, and
+without a bridge profile they fail like `pi claude` instead of sending a prompt.
+A configured model alias with the same name keeps its route; use `pi -- opus`
+to send the word as a prompt.
+
 Already using a local `pi-claude` shell function? Upgrade and check the packaged
 command by absolute path so the old function can't shadow it:
 
@@ -135,7 +142,7 @@ Launcher failures are reported in the terminal, not as desktop notifications.
 - **Runtime:** If `pi --version` fails before any model loads, check Homebrew.
   A `dyld` error naming Node and a missing dylib points to the Node formula
   in the error, not your provider login.
-- **Literal prompts:** Use `pi -- openai` or `pi -- claude` to send the word
+- **Literal prompts:** Use `pi -- openai`, `pi -- claude` or `pi -- opus` to send the word
   as a prompt rather than invoking a shortcut.
 
 ## model-gateway

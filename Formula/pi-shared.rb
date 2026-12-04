@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.64.tar.gz"
-  version "0.1.64"
-  sha256 "31aaab728722e63f34491a2b524b94f40351e2bf21db5c97075113371a07ecbf"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.65.tar.gz"
+  version "0.1.65"
+  sha256 "3f801f04f945cf101e7b1bb64c13781038913d16895eae877d6dd38fe196dc2a"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
@@ -59,10 +59,19 @@ class PiShared < Formula
       export PI_CODING_AGENT_DIR="$HOME/.pi-claude/agent"
       unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN PI_CODING_AGENT_SESSION_DIR
       pi=#{(bin/"pi-upstream").to_s.shellescape}
+      # pi fable|opus|sonnet|haiku arrive as --family NAME: newest bridge model of that family.
+      family=
+      if [ "${1-}" = --family ]; then
+        case "${2-}" in
+          fable|opus|sonnet|haiku) family=$2; shift 2 ;;
+          *) echo 'Usage: pi claude --family fable|opus|sonnet|haiku [pi options] [prompt...]' >&2; exit 1 ;;
+        esac
+      fi
       case "${1-}" in
         -h|--help)
           /bin/cat <<'HELP'
       Usage: pi claude [pi options] [prompt...]
+             pi fable|opus|sonnet|haiku [pi options] [prompt...]
              pi claude --list-models [search]
              pi claude install|list|remove ...
              pi claude --help | --version
@@ -72,6 +81,8 @@ class PiShared < Formula
       Launch Pi through the optional Claude Code bridge. Uses the Pi and Node
       installed by Homebrew's pi-shared package and the ~/.pi-claude/agent profile.
       This is separate from pi-anthropic (Pi's native Anthropic provider).
+      pi fable, pi opus, pi sonnet and pi haiku open the newest bridge model of
+      that family, so new Claude releases are picked up with the bridge's catalog.
 
       First-time setup (requires Claude Code):
         claude auth login
@@ -132,6 +143,14 @@ class PiShared < Formula
             ;;
         esac
       done
+      if [ -n "$family" ]; then
+        model=$(printf '%s\\n' "$matches" | /usr/bin/awk -v f="claude-$family" '$1 == "claude-bridge" && $2 ~ ("^" f "-[0-9]+(-[0-9]+)?$") { n = split(substr($2, length(f) + 2), v, "-"); print v[1], (n > 1 ? v[2] : 0), $2 }' | /usr/bin/sort -k1,1n -k2,2n | /usr/bin/tail -n 1 | /usr/bin/cut -d ' ' -f 3)
+        if [ -z "$model" ]; then
+          echo "pi $family: no Claude bridge $family model is available; see pi claude --list-models." >&2
+          exit 1
+        fi
+        exec "$pi" --provider claude-bridge --model "$model" --models 'claude-bridge/*' "$@"
+      fi
       model=$(#{(Formula["python@3.12"].opt_bin/"python3.12").to_s.shellescape} -c '
       import json, sys
       from pathlib import Path
@@ -332,6 +351,8 @@ class PiShared < Formula
     assert_equal help, shell_output("#{canonical_claude} --help")
     assert_match "pi claude --help", shell_output("#{bin}/pi --help")
     assert_match "Usage: pi claude", help
+    assert_match "pi fable|opus|sonnet|haiku", help
+    assert_match "pi fable|opus|sonnet|haiku", shell_output("#{bin}/pi --help")
     assert_match "~/.pi-claude/agent", help
     assert_match "claude auth login", help
     assert_match "pi claude install npm:pi-claude-bridge@", help
@@ -339,6 +360,8 @@ class PiShared < Formula
     assert_match "Install a package", shell_output("#{claude} install --help")
     assert_match "upgrade the runtime with brew upgrade pi-shared", shell_output("#{claude} update 2>&1", 1)
     assert_match "Claude bridge profile is not configured", shell_output("#{claude} --list-models 2>&1", 1)
+    assert_match "Claude bridge profile is not configured", shell_output("#{bin}/pi opus -p </dev/null 2>&1", 1)
+    assert_match "Usage: pi claude --family", shell_output("#{claude} --family mythos 2>&1", 1)
     refute_path_exists testpath/".pi-claude"
     (testpath/".pi-claude/agent").mkpath
     (testpath/".pi-claude/agent/settings.json").write "{}\n"
@@ -346,6 +369,7 @@ class PiShared < Formula
     assert_match "no matching Claude bridge models",
                  shell_output("OPENAI_API_KEY=fixture #{canonical_claude} -p </dev/null 2>&1", 1)
     assert_match "no matching Claude bridge models", shell_output("#{canonical_claude} --list-models 2>&1", 1)
+    assert_match "no matching Claude bridge models", shell_output("#{bin}/pi sonnet -p </dev/null 2>&1", 1)
     refute_path_exists testpath/".zshrc"
   end
 end
