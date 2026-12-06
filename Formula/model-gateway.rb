@@ -3,8 +3,8 @@ require "net/http"
 class ModelGateway < Formula
   desc "Self-hosted OpenAI/Anthropic-compatible router for cloud and local models"
   homepage "https://github.com/GeorgeTheo99/model-gateway"
-  url "https://github.com/GeorgeTheo99/model-gateway/archive/refs/tags/v0.22.0.tar.gz"
-  sha256 "f9f6e6f593097ae884f5c71ad8203017f1c6082286280b96043b559c0c0d2f41"
+  url "https://github.com/GeorgeTheo99/model-gateway/archive/refs/tags/v0.23.1.tar.gz"
+  sha256 "611185d6c4a5da08065c9283217761b21d3d9236a0cd6c980f08eaa963af9786"
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/model-gateway.git", branch: "main"
 
