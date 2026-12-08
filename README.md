@@ -83,20 +83,18 @@ Development installs can use `brew install --HEAD GeorgeTheo99/tap/pi-shared`.
 
 ## Optional Claude Code bridge
 
-`pi claude` is the optional Homebrew Claude Code launcher. It uses the bundled
-Pi and Homebrew Node regardless of your shell's Node version. Run
-`pi claude --help` for setup or `pi claude --version` for the bundled Pi
-version. The `pi-claude` executable remains available for scripts. Unlike `pi-anthropic`, it uses the Claude Code bridge,
-not Pi's native Anthropic provider. It keeps bridge settings and sessions in
-`~/.pi-claude/agent`,
-separate from the default Pi profile. It clears inherited `ANTHROPIC_API_KEY`,
-`ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` so those exports do not override
-Claude Code's configuration. Installing `pi-shared` does not install the bridge
-or sign you in.
+`pi claude` (and `pi fable`, `pi opus`, `pi sonnet`, `pi haiku`) launch Pi
+through [pi-claude-bridge](https://github.com/elidickinson/pi-claude-bridge) in
+the unified `~/.pi/agent` profile, so `/model` can switch mid-session across
+Claude bridge, OpenAI/ChatGPT, Antigravity, and gateway models. The `pi-claude`
+executable remains as a thin compatibility shim forwarding to `pi claude`.
+Unlike `pi anthropic`, it uses the Claude Code bridge rather than Pi's native
+Anthropic provider, and `pi-launch` automatically clears inherited
+`ANTHROPIC_*` API env vars so Claude Code uses your Claude subscription.
+Installing `pi-shared` does not install the bridge or sign you in.
 
-With Claude Code installed, sign in and opt in to the bridge extension.
-The pinned bridge below was tested with the bundled Pi 1.5.0; check compatibility
-before changing bridge versions.
+After running `pi-shared setup`, sign in with Claude Code and opt in to the
+bridge extension in your unified profile:
 
 ```sh
 claude auth login
@@ -107,27 +105,13 @@ pi claude
 
 `pi fable`, `pi opus`, `pi sonnet` and `pi haiku` open the newest bridge model of
 that family (for example `claude-opus-5-5`), so a new Claude release is used as
-soon as the bridge lists it. Models the bridge hides are never picked, and
-without a bridge profile they fail like `pi claude` instead of sending a prompt.
-A configured model alias with the same name keeps its route; use `pi -- opus`
-to send the word as a prompt.
+soon as the bridge lists it. Models the bridge hides are never picked. A
+configured gateway model alias with the same name keeps its route; use
+`pi -- opus` to send the word as a prompt.
 
-Already using a local `pi-claude` shell function? Upgrade and check the packaged
-command by absolute path so the old function can't shadow it:
-
-```sh
-brew update
-brew upgrade pi-shared
-"$(brew --prefix pi-shared)/bin/pi-claude" --list-models claude-bridge
-```
-
-Once you see a `claude-bridge` provider row, remove the old function from your
-shell startup file and open a new shell. The launcher reuses
-`~/.pi-claude/agent`; no profile migration or separate Pi installation is needed.
-
-Keep upgrading the runtime through Homebrew. Homebrew upgrades leave the bridge
-profile and extension alone; use `pi claude list` to see installed extensions
-and `pi claude install` to select a compatible bridge version.
+Upgrading from an older `~/.pi-claude/agent` setup? Install the bridge into your
+unified `~/.pi/agent` profile with `pi claude install npm:pi-claude-bridge@0.11.0`
+(old session transcripts in `~/.pi-claude/agent/sessions` remain untouched).
 
 ### Troubleshoot shortcuts
 

@@ -51,118 +51,12 @@ class PiShared < Formula
     inreplace pi_cli, "#!/usr/bin/env node", "#!#{Formula["node"].opt_bin}/node"
     bin.install_symlink pi_cli => "pi-upstream"
 
-    # Share the packaged Pi and Homebrew Node, but keep the Claude bridge profile opt-in.
+    # Compatibility shim: `pi claude` and `pi fable|opus|sonnet|haiku` live in
+    # pi-shared's unified launcher (lib/pi_cli.py) on ~/.pi/agent without --models scoping.
     launcher = bin/"pi-claude"
     launcher.write <<~SH
       #!/bin/sh
-      export PATH=#{Formula["node"].opt_bin.to_s.shellescape}:"$PATH"
-      export PI_CODING_AGENT_DIR="$HOME/.pi-claude/agent"
-      unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN PI_CODING_AGENT_SESSION_DIR
-      pi=#{(bin/"pi-upstream").to_s.shellescape}
-      # pi fable|opus|sonnet|haiku arrive as --family NAME: newest bridge model of that family.
-      family=
-      if [ "${1-}" = --family ]; then
-        case "${2-}" in
-          fable|opus|sonnet|haiku) family=$2; shift 2 ;;
-          *) echo 'Usage: pi claude --family fable|opus|sonnet|haiku [pi options] [prompt...]' >&2; exit 1 ;;
-        esac
-      fi
-      case "${1-}" in
-        -h|--help)
-          /bin/cat <<'HELP'
-      Usage: pi claude [pi options] [prompt...]
-             pi fable|opus|sonnet|haiku [pi options] [prompt...]
-             pi claude --list-models [search]
-             pi claude install|list|remove ...
-             pi claude --help | --version
-
-      pi-claude remains available as a compatibility command.
-
-      Launch Pi through the optional Claude Code bridge. Uses the Pi and Node
-      installed by Homebrew's pi-shared package and the ~/.pi-claude/agent profile.
-      This is separate from pi-anthropic (Pi's native Anthropic provider).
-      pi fable, pi opus, pi sonnet and pi haiku open the newest bridge model of
-      that family, so new Claude releases are picked up with the bridge's catalog.
-
-      First-time setup (requires Claude Code):
-        claude auth login
-        pi claude install npm:pi-claude-bridge@0.11.0
-        pi claude --list-models
-        pi claude
-
-      Already configured? The launcher reuses your existing Claude profile.
-      If a shell function shadows it, check the packaged executable first:
-        "$(brew --prefix pi-shared)/bin/pi-claude" --list-models claude-bridge
-
-      Upgrade the runtime with brew upgrade pi-shared. Use pi-upstream --help
-      for Pi options. Setup and migration: https://github.com/GeorgeTheo99/homebrew-tap#optional-claude-code-bridge
-      HELP
-          exit 0
-          ;;
-        install|remove|uninstall|list|config|auth|mcp|-v|--version)
-          exec "$pi" "$@"
-          ;;
-        update)
-          echo 'pi-claude: upgrade the runtime with brew upgrade pi-shared; use pi claude install to select a bridge version.' >&2
-          exit 1
-          ;;
-      esac
-      if [ ! -f "$PI_CODING_AGENT_DIR/settings.json" ]; then
-        echo 'pi claude: Claude bridge profile is not configured; run pi claude --help for opt-in setup.' >&2
-        exit 1
-      fi
-      search=claude-bridge
-      if [ "${1-}" = --list-models ]; then
-        if [ "$#" -gt 2 ]; then
-          echo 'Usage: pi claude --list-models [search]' >&2
-          exit 1
-        fi
-        search="${2:-claude-bridge}"
-      fi
-      # An empty --models match falls back to other providers.
-      models=$("$pi" --offline --no-approve --no-mcp --list-models "$search" </dev/null) || {
-        status=$?
-        echo 'pi claude: could not list models with the packaged Pi runtime. Check pi --version; if that fails, repair Homebrew pi-shared or its Node dependency.' >&2
-        exit "$status"
-      }
-      matches=$(printf '%s\\n' "$models" | /usr/bin/awk 'NR == 1 && $1 == "provider" { header = $0 } $1 == "claude-bridge" { if (!found++ && header != "") print header; print } END { exit !found }') || {
-        echo 'pi claude: no matching Claude bridge models. Try pi claude --list-models without a search, or see pi claude --help for setup.' >&2
-        exit 1
-      }
-      if [ "${1-}" = --list-models ]; then
-        printf '%s\\n' "$matches"
-        exit 0
-      fi
-      # Pin the provider in the final process, not only in the discovery probe.
-      # Otherwise Pi can fall back if the bridge disappears between launches.
-      for arg do
-        case "$arg" in
-          --provider|--provider=*|--models|--models=*|--no-extensions|-ne)
-            echo 'pi claude: this launcher requires the Claude bridge and does not accept provider, model-scope or extension-disable overrides. Use pi for those options.' >&2
-            exit 1
-            ;;
-        esac
-      done
-      if [ -n "$family" ]; then
-        model=$(printf '%s\\n' "$matches" | /usr/bin/awk -v f="claude-$family" '$1 == "claude-bridge" && $2 ~ ("^" f "-[0-9]+(-[0-9]+)?$") { n = split(substr($2, length(f) + 2), v, "-"); print v[1], (n > 1 ? v[2] : 0), $2 }' | /usr/bin/sort -k1,1n -k2,2n | /usr/bin/tail -n 1 | /usr/bin/cut -d ' ' -f 3)
-        if [ -z "$model" ]; then
-          echo "pi $family: no Claude bridge $family model is available; see pi claude --list-models." >&2
-          exit 1
-        fi
-        exec "$pi" --provider claude-bridge --model "$model" --models 'claude-bridge/*' "$@"
-      fi
-      model=$(#{(Formula["python@3.12"].opt_bin/"python3.12").to_s.shellescape} -c '
-      import json, sys
-      from pathlib import Path
-      try:
-          settings = json.loads(Path(sys.argv[1]).read_text())
-          if isinstance(settings, dict) and settings.get("defaultProvider") == "claude-bridge":
-              print(settings.get("defaultModel", ""))
-      except (OSError, ValueError):
-          pass
-      ' "$PI_CODING_AGENT_DIR/settings.json") || exit "$?"
-      model=$(printf '%s\\n' "$matches" | /usr/bin/awk -v preferred="$model" '$1 == "claude-bridge" { if (!first) first = $2; if ($2 == preferred) chosen = $2 } END { print chosen ? chosen : first }')
-      exec "$pi" --provider claude-bridge --model "$model" --models 'claude-bridge/*' "$@"
+      exec "#{bin}/pi" claude "$@"
     SH
     launcher.chmod(0755)
 
@@ -227,14 +121,12 @@ class PiShared < Formula
       Use pi-shared update or bare pi update for the saved installation
       (including its owned Homebrew runtime). Explicit update options keep
       stock behavior; pi update --self cannot update this runtime.
-      After setup, use pi openai or
-      pi <model-alias>; pi <model-alias> --default saves your default.
+      After setup, use pi openai, pi claude (or pi fable|opus|sonnet|haiku),
+      pi antigravity, or pi <model-alias>; pi <model-alias> --default saves your default.
+      All shortcuts share ~/.pi/agent so /model can switch across every configured provider.
       pi models lists model aliases; pi list continues to list packages.
       No generated shell functions or shell-startup hook are required.
-      The optional pi claude launcher uses the same packaged runtime and a
-      separate ~/.pi-claude/agent profile. Bridge installation and Claude
-      Code login remain explicit; run pi claude --help for setup and migration.
-      The pi-claude executable remains available for compatibility.
+      The pi-claude executable remains as a thin shim forwarding to `pi claude`.
     EOS
   end
 
@@ -336,40 +228,9 @@ class PiShared < Formula
                  (bin/"pi-upstream").realpath
     assert_equal expected_pi, shell_output("#{bin}/pi-upstream --version").strip
 
-    # Simulate a stale Node earlier on the user's PATH.
-    wrong_runtime = testpath/"wrong-runtime"
-    wrong_runtime.mkpath
-    %w[node pi-upstream].each do |name|
-      (wrong_runtime/name).write "#!/bin/sh\nexit 42\n"
-      (wrong_runtime/name).chmod(0755)
-    end
-    claude = ["/usr/bin/env", "PATH=#{wrong_runtime}:#{ENV.fetch("PATH")}", bin/"pi-claude"].map(&:to_s).shelljoin
-    assert_equal expected_pi, shell_output("#{claude} --version").strip
-    help = shell_output("#{claude} --help")
-    assert_equal help, shell_output("#{claude} -h")
-    canonical_claude = ["/usr/bin/env", "PATH=#{wrong_runtime}:#{ENV.fetch("PATH")}", bin/"pi", "claude"].map(&:to_s).shelljoin
-    assert_equal help, shell_output("#{canonical_claude} --help")
-    assert_match "pi claude --help", shell_output("#{bin}/pi --help")
-    assert_match "Usage: pi claude", help
-    assert_match "pi fable|opus|sonnet|haiku", help
-    assert_match "pi fable|opus|sonnet|haiku", shell_output("#{bin}/pi --help")
-    assert_match "~/.pi-claude/agent", help
-    assert_match "claude auth login", help
-    assert_match "pi claude install npm:pi-claude-bridge@", help
-    assert_match "brew upgrade pi-shared", help
-    assert_match "Install a package", shell_output("#{claude} install --help")
-    assert_match "upgrade the runtime with brew upgrade pi-shared", shell_output("#{claude} update 2>&1", 1)
-    assert_match "Claude bridge profile is not configured", shell_output("#{claude} --list-models 2>&1", 1)
-    assert_match "Claude bridge profile is not configured", shell_output("#{bin}/pi opus -p </dev/null 2>&1", 1)
-    assert_match "Usage: pi claude --family", shell_output("#{claude} --family mythos 2>&1", 1)
+    assert_match "run pi-shared setup", shell_output("#{bin}/pi claude 2>&1", 1)
+    assert_match "run pi-shared setup", shell_output("#{bin}/pi-claude 2>&1", 1)
     refute_path_exists testpath/".pi-claude"
-    (testpath/".pi-claude/agent").mkpath
-    (testpath/".pi-claude/agent/settings.json").write "{}\n"
-    # A different authenticated provider must not become the fallback.
-    assert_match "no matching Claude bridge models",
-                 shell_output("OPENAI_API_KEY=fixture #{canonical_claude} -p </dev/null 2>&1", 1)
-    assert_match "no matching Claude bridge models", shell_output("#{canonical_claude} --list-models 2>&1", 1)
-    assert_match "no matching Claude bridge models", shell_output("#{bin}/pi sonnet -p </dev/null 2>&1", 1)
     refute_path_exists testpath/".zshrc"
   end
 end
