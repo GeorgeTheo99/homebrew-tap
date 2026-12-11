@@ -110,7 +110,6 @@ def main():
     down = b"\x1bOB"  # xterm application-mode Down, with curses keypad enabled.
     output = terminal_case(executable, ["--guided"], [
         ("Model connection", down * 5 + b"\r"),
-        ("Public browser automation", down + b"\r"),
         ("Optional Omnigent", b"\r"),
         ("Optional independent recovery", b"\r"),
         ("Web search and page retrieval", down * 2 + b"\r"),
