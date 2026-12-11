@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.72.tar.gz"
-  version "0.1.72"
-  sha256 "0631643cf484df4e3a315756073d1fda4deb626877de744573c2a9316dd11d4a"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.73.tar.gz"
+  version "0.1.73"
+  sha256 "e59dd2ba6009857e6906a6ddf4f60b2e2f84056356698b0376049e7efa3d1966"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
@@ -100,8 +100,7 @@ class PiShared < Formula
       Missing project/KB configuration requires exact-plan approval; broader
       installers remain explicit terminal handoffs. /setup never grants trust.
       Peekaboo installation and macOS permission grants are never automatic.
-      Fresh defaults: direct providers, browser enabled, search skipped.
-      Use --without-browser to omit Chromium. Add a gateway:
+      Fresh defaults: direct providers, search skipped. Add a gateway:
         pi-shared setup --with model-gateway
       For local Apple Silicon model choices, run:
         pi-shared setup --local --guided

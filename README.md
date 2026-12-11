@@ -182,12 +182,12 @@ back. Cloud credentials remain yours to configure.
 
 | Setup mode | Modules |
 |---|---|
-| Direct | Shared resources and browser-worker; native subscriptions/API keys, no gateway/oMLX |
-| Cloud | Shared resources, model-gateway, browser-worker |
+| Direct | Shared resources; native subscriptions/API keys, no gateway/oMLX |
+| Cloud | Shared resources and model-gateway |
 | Local | Same modules, plus explicit oMLX choices |
 | Both | Cloud and local choices |
-| Later | Shared resources and browser-worker; configure models later |
-| Existing gateway | Shared resources and browser-worker; direct remote server access, no local gateway/oMLX |
+| Later | Shared resources; configure models later |
+| Existing gateway | Shared resources; direct remote server access, no local gateway/oMLX |
 
 For native Pi subscriptions/API keys without model-gateway, choose **Direct** or
 run `pi-shared setup --mode direct`. Authentication and model selection remain in
@@ -229,11 +229,9 @@ This adds native-Pi prerequisite/package checks only. It does not install
 Omnigent, launch sessions, or verify inference; see the
 [compatibility contract](https://github.com/GeorgeTheo99/pi-setup/blob/main/docs/omnigent-compatibility.md).
 
-Fresh defaults include browser-worker/Chromium and skip search; reruns keep saved
-selections. browser-worker's repository is private: without access to it, setup
-skips it with a warning and retries on later runs; `--without-browser` stops trying.
-`--guided` asks about browser installation; flags `--with-browser` /
-`--without-browser` select explicitly. Search choices are:
+Fresh defaults select direct native providers and skip search; reruns keep saved
+selections. Legacy `--without-browser` flags and pre-0.1.73 `browser-worker`
+receipts are accepted for backwards compatibility. Search choices are:
 
 - **Local:** install the Brave search broker, collecting a private key file or
   hidden key input before approval; no pre-clone required.
