@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.82.tar.gz"
-  version "0.1.82"
-  sha256 "258633b0178b96f81d6b16bc0c953fe52f085680b7e5535c79bd86a207e1471c"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.83.tar.gz"
+  version "0.1.83"
+  sha256 "69f734355bc6bc07b9f60d49a6d71c01ef53718e5ece6f4f5f242eac67d334f9"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
@@ -132,6 +132,11 @@ class PiShared < Formula
   test do
     ENV["PI_OFFLINE"] = "1"
     assert_match "Setup paths", shell_output("#{bin}/pi-shared -h")
+    freeflow_plan = JSON.parse(shell_output("#{bin}/pi-shared freeflow plan --json"))
+    assert_equal 1, freeflow_plan.fetch("schemaVersion")
+    assert_equal "freeflow", freeflow_plan.fetch("component")
+    assert_equal true, freeflow_plan.fetch("ok")
+    assert_equal "not-tested", freeflow_plan.fetch("evidence").fetch("desktop")
     assert_match "--expected-plan", shell_output("#{bin}/pi-shared peekaboo --help")
     peekaboo_plan = JSON.parse(shell_output("#{bin}/pi-shared peekaboo plan --json"))
     assert_equal 2, peekaboo_plan.fetch("schemaVersion")
