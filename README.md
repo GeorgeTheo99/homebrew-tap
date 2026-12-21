@@ -73,8 +73,10 @@ pi-shared setup --mode cloud --plan
 pi-shared status
 ```
 
-The formula pins pi-setup **v0.1.57** and its source SHA-256, with a locked Pi
-**1.5.0** runtime whose packages are all at least seven days old.
+The [formula](Formula/pi-shared.rb) pins a pi-setup release and its SHA-256.
+That release locks the Pi runtime and dependencies. After updating, compare
+`pi --version` with `pi-upstream --version` to spot a stale local wrapper.
+For ChatGPT, run `pi auth login openai` in your terminal.
 Pi 0.99+ adds built-in MCP, codemode and `tool_search`; Pi 1.0 renames the Azure
 provider to `azure` and normalizes MCP namespaces (`-` becomes `_`). An installed
 `pi-mcp-adapter` replaces the built-in MCP support until it is removed.

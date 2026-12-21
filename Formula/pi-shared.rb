@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.83.tar.gz"
-  version "0.1.83"
-  sha256 "69f734355bc6bc07b9f60d49a6d71c01ef53718e5ece6f4f5f242eac67d334f9"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.84.tar.gz"
+  version "0.1.84"
+  sha256 "fe69ddd3d8221b35c794619104727e1e43ebb8fb157b047dffbba9e020ced0d8"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
@@ -225,6 +225,7 @@ class PiShared < Formula
                       .fetch("@earendil-works/pi-coding-agent")
     assert_match(/\A\d+\.\d+\.\d+\z/, expected_pi)
     assert_equal expected_pi, shell_output("#{bin}/pi --version").strip
+    assert_match "pi auth login", shell_output("#{bin}/pi auth --help")
     assert_match "launcher support is not installed", shell_output("#{bin}/pi models 2>&1", 1)
     assert_match "launcher support is not installed", shell_output("#{bin}/pi models --json 2>&1", 1)
     assert_match "direct launcher is unavailable", shell_output("#{bin}/pi-anthropic 2>&1", 1)
