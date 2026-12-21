@@ -43,7 +43,7 @@ def main():
         def run(*command):
             subprocess.run(command, env=env, check=True, timeout=600)
 
-        run("pi-shared", "setup", "--mode", "direct", "--without-browser", "--yes")
+        run("pi-shared", "setup", "--mode", "direct", "--without-browser", "--no-freeflow", "--yes")
         receipt_path = home / ".config/pi-shared/setup.json"
         receipt = json.loads(receipt_path.read_text())
         assert receipt["status"] == "module-checks-passed"
@@ -79,7 +79,7 @@ def main():
         # choice is saved for the models Pi lists later, and any override already written is the standard window.
         assert json.loads((profile / "pi-shared-openai-context.json").read_text()) == {"mode": "standard"}
         assert set(overrides(profile)) <= {272000}
-        run("pi-shared", "setup", "--mode", "direct", "--without-browser", "--yes")
+        run("pi-shared", "setup", "--mode", "direct", "--without-browser", "--no-freeflow", "--yes")
         run("pi-shared", "status")
         run("pi-shared", "update", "--modules-only")
         run("pi-shared", "status")

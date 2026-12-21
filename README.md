@@ -173,8 +173,10 @@ instead; use one or the other on a machine, since both register the same
 
 Only explicit `pi-shared setup` clones selected modules, installs their locked
 dependencies, wires profiles and CLI configuration, starts their services, and runs
-module checks. Package **0.1.17+** is CLI-first: flags, saved choices and defaults
-resolve a plan, followed by one approval. Package **0.1.18+** adds a focused
+module checks. In **0.1.85+**, run `pi-shared` for the main menu. Bare
+`pi-shared setup` opens a checklist or, on an existing install, Manage features.
+Use `pi-shared features freeflow` to add desktop control to an existing Mac.
+Explicit flags, saved choices and defaults resolve a plan for scripts. Package **0.1.18+** adds a focused
 remote flow: endpoint → credential-file path → confirmation, with private HTTP
 consent when needed. Other missing inputs fail with flag guidance. `pi-shared setup --guided` opts into arrow-key menus, Space/Enter
 checklists, and a scrollable plan defaulting to Cancel. No typed option names or
@@ -326,7 +328,9 @@ Both use the owning package's updater for the runtime and saved modules.
 Explicit `pi update` arguments retain stock behavior: for example,
 `pi update --extensions` updates Pi packages only. Use `pi-shared update --plan`
 for a managed preview. The saved component selection is reused,
-so there is no repeated questionnaire. The command upgrades its owning Homebrew
+so there is no repeated questionnaire. After verification an interactive terminal
+can offer new optional features; use `--no-suggestions` to skip. CI and redirected
+commands never prompt. The command upgrades its owning Homebrew
 package, re-executes the updated CLI, applies changed selected components,
 synchronizes shared dependencies, refreshes shortcuts and verifies everything.
 Unchanged services are not restarted; prerequisite changes or repair retries may
@@ -385,9 +389,9 @@ compatibility proof: inspect the actual source and test it independently.
 
 The macOS workflow installs this exact committed tap checkout, chooses stable
 or HEAD according to its formula, and runs `brew test`. It verifies the installed
-`pi-shared -h` capability overview and all 12 preview-first recipes in
+`pi-shared -h` capability overview and all 13 preview-first recipes in
 `pi-shared setup -h`, each with an empty HOME before any service setup. A real 24×80 terminal
-smoke checks CLI-only confirmation, keyboard-guided navigation, read-only plans,
+smoke checks the feature checklist, keyboard-guided navigation, read-only plans,
 and cancellation without provisioning. It exercises native
 direct-only setup with a custom saved profile, unchanged native auth and only
 missing Codex max-context overrides added to native models,

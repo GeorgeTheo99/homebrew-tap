@@ -91,9 +91,9 @@ def main():
     if not executable:
         raise RuntimeError("Installed pi-shared executable required")
 
-    output = terminal_case(executable, [], [("Apply this plan? [y/N]", b"n\r")], 0)
-    if "Model connection:" in output or "Cancelled; no installation changes made." not in output:
-        raise RuntimeError("Default setup must show only the plan and approval, not component menus")
+    output = terminal_case(executable, [], [("Set up Pi Shared", b"\r"), ("Cancel without changes", b"\r")], 0)
+    if "Web search" not in output or "Cancelled; no installation changes made." not in output or "Command:" in output:
+        raise RuntimeError("Default setup must open a feature checklist with a concise, cancellable review")
 
     output = terminal_case(executable, ["--with", "existing-gateway"], [
         ("Existing gateway base URL", b"https://gateway.example/model-gateway\r"),
@@ -126,7 +126,7 @@ def main():
     output = terminal_case(executable, ["--guided", "--plan"], [], 0)
     if "Setup plan" not in output or "\x1b[?1049h" in output or "Apply this plan?" in output:
         raise RuntimeError("--guided --plan must never open menus or ask for approval")
-    print("PASS CLI-first and guided keyboard setup: plans, navigation and cancellation write nothing")
+    print("PASS feature checklist and advanced setup: plans, navigation and cancellation write nothing")
 
 
 if __name__ == "__main__":

@@ -5,9 +5,9 @@ class PiShared < Formula
   desc "Pi coding agent with explicit, modular pi-shared setup"
   homepage "https://github.com/GeorgeTheo99/pi-shared"
   # BEGIN STABLE RELEASE (populated only after a real release is verified)
-  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.84.tar.gz"
-  version "0.1.84"
-  sha256 "fe69ddd3d8221b35c794619104727e1e43ebb8fb157b047dffbba9e020ced0d8"
+  url "https://github.com/GeorgeTheo99/pi-setup/archive/refs/tags/v0.1.85.tar.gz"
+  version "0.1.85"
+  sha256 "1592f5df37f095fd87b68051e00f3d475474fd7089311bfac6f5b63fcabeb2c0"
   # END STABLE RELEASE
   license "Apache-2.0"
   head "https://github.com/GeorgeTheo99/pi-setup.git", branch: "main"
@@ -79,59 +79,24 @@ class PiShared < Formula
 
   def caveats
     <<~EOS
-      Installation only packages Pi and the setup orchestrator. No profiles,
-      shell configuration, services, credentials, or models are provisioned.
-      Review and run setup explicitly:
-        pi-shared -h
-        pi-shared setup -h
-        pi-shared setup --plan
-        pi-shared setup
+      Run pi-shared to set up Pi or manage features.
+        pi-shared setup              Choose features and review changes
+        pi-shared update             Update your saved installation
+        pi-shared features freeflow  Add Mac desktop control
 
-      Setup is CLI-first: flags and saved/default choices, then one approval.
-      Optional arrow-key menus (Space toggles, Enter continues):
-        pi-shared setup --guided
-      Search can install a local Brave broker with private key-file input or
-      connect to an existing compatible MCP endpoint. Guided mode also offers
-      hidden key entry. No keys are saved before approval.
-      Optional Mac computer use is separate from those defaults:
-        pi-shared peekaboo plan --json
-      In Pi, /setup offers search, browsers, MCP, development, documents,
-      Apple prerequisites, private knowledge, models, diagnostics and Peekaboo.
-      Missing project/KB configuration requires exact-plan approval; broader
-      installers remain explicit terminal handoffs. /setup never grants trust.
-      Peekaboo installation and macOS permission grants are never automatic.
-      Fresh defaults: direct providers, search skipped. Add a gateway:
-        pi-shared setup --with model-gateway
-      For local Apple Silicon model choices, run:
-        pi-shared setup --local --guided
-      To connect directly to an existing server gateway (including Tailscale),
-      use setup --with existing-gateway; no local gateway service is installed.
-      pi-fallback is a separate optional recovery prototype, not a dependency.
-
-      Setup can modify HOME and invoke independent module installers. Brew
-      upgrade/uninstall does not update/delete those checkouts or stop their
-      services. Before removing the package, review and apply user setup teardown:
-        pi-shared uninstall --plan
-        pi-shared uninstall --yes
-      Add --archive-config to detach Pi gateway model entries for a mode change.
-      Teardown archives changed files privately, stops recorded shared services
-      for all their clients, and preserves credentials, sessions, checkouts and
-      gateway source configuration. See docs/uninstall.md for retained state.
-      Use pi-shared update or bare pi update for the saved installation
-      (including its owned Homebrew runtime). Explicit update options keep
-      stock behavior; pi update --self cannot update this runtime.
-      After setup, use pi openai, pi claude (or pi fable|opus|sonnet|haiku),
-      pi antigravity, or pi <model-alias>; pi <model-alias> --default saves your default.
-      All shortcuts share ~/.pi/agent so /model can switch across every configured provider.
-      pi models lists model aliases; pi list continues to list packages.
-      No generated shell functions or shell-startup hook are required.
-      The pi-claude executable remains as a thin shim forwarding to `pi claude`.
+      Homebrew only installs the CLI and Pi runtime. Setup can start services.
+      Before uninstalling, review pi-shared uninstall --plan. Removing this
+      formula alone does not detach profiles or stop shared services.
     EOS
   end
 
   test do
     ENV["PI_OFFLINE"] = "1"
     assert_match "Setup paths", shell_output("#{bin}/pi-shared -h")
+    catalog = JSON.parse(shell_output("#{bin}/pi-shared features --json"))
+    assert_equal 1, catalog.fetch("schemaVersion")
+    assert_includes catalog.fetch("features").map { |item| item.fetch("id") }, "search"
+    assert_match "--no-suggestions", shell_output("#{bin}/pi-shared update --help")
     freeflow_plan = JSON.parse(shell_output("#{bin}/pi-shared freeflow plan --json"))
     assert_equal 1, freeflow_plan.fetch("schemaVersion")
     assert_equal "freeflow", freeflow_plan.fetch("component")
