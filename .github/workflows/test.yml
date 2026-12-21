@@ -59,7 +59,7 @@ jobs:
           mkdir -p "$HOME"
           # Homebrew keeps tap trust under HOME, so this HOME needs its own.
           brew trust --tap pi-shared-ci/test
-          pi-shared setup --mode cloud --yes
+          pi-shared setup --mode cloud --no-freeflow --yes
           pi-shared status
           pi-shared update --plan
           pid_for() { launchctl print "gui/$(id -u)/$1" | awk '/^[[:space:]]*pid =/ && !seen++ {print $3}'; }

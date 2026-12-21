@@ -52,7 +52,7 @@ def main():
             def run(*command):
                 subprocess.run(command, env=env, check=True, timeout=600)
 
-            run("pi-shared", "setup", "--without-browser", "--yes",
+            run("pi-shared", "setup", "--without-browser", "--no-freeflow", "--yes",
                 "--gateway-url", url, "--gateway-key-file", str(key), "--allow-private-http")
             receipt_path = home / ".config/pi-shared/setup.json"
             receipt = json.loads(receipt_path.read_text())
